@@ -23,7 +23,15 @@
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-8">
       <!-- Form Panel -->
       <section class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-        <h2 class="text-lg font-semibold text-white">1. Atur Kebutuhan Prompt</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-semibold text-white">1. Atur Kebutuhan Prompt</h2>
+          <span
+            id="autoTargetBadge"
+            class="text-xs font-medium px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
+          >
+            Target otomatis: AI Teks
+          </span>
+        </div>
 
         <div>
           <label for="categorySelect" class="block text-sm text-slate-300 mb-1">Kategori Utama</label>
@@ -36,18 +44,6 @@
             <option value="Content Creator">Content Creator (Script Video / Narasi / Ide Konten)</option>
             <option value="AI Design & Video">AI Design &amp; Video (Image / Video Prompt Inggris)</option>
             <option value="Video Animasi">Video Animasi (3D / 2D / Narasi &amp; Adegan Animasi)</option>
-          </select>
-        </div>
-
-        <div id="targetAiGroup">
-          <label for="targetAiSelect" class="block text-sm text-slate-300 mb-1">Target AI Tujuan</label>
-          <select
-            id="targetAiSelect"
-            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
-          >
-            <option value="ChatGPT / Gemini / Claude (Teks &amp; Strategi)">ChatGPT / Gemini / Claude (Teks &amp; Strategi)</option>
-            <option value="AI Image Generator (Midjourney / Flux / Gemini Image)">AI Image Generator (Midjourney / Flux / Image)</option>
-            <option value="AI Video Generator (Google Flow / Kling / Runway)">AI Video Generator (Google Flow / Kling / Video)</option>
           </select>
         </div>
 
@@ -216,7 +212,7 @@
 
         <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
           <span id="statusText">Siap digunakan</span>
-          <span>Powered by Gemini API</span>
+          <span id="footerTargetText">Target otomatis: AI Teks</span>
         </div>
       </section>
     </main>
@@ -229,146 +225,5 @@
 
   <script>
     const categorySelect = document.getElementById("categorySelect");
-    const targetAiGroup = document.getElementById("targetAiGroup");
-    const targetAiSelect = document.getElementById("targetAiSelect");
-    const animationOptions = document.getElementById("animationOptions");
-    const audienceToneGrid = document.getElementById("audienceToneGrid");
-    const audienceGroup = document.getElementById("audienceGroup");
-    const audienceInput = document.getElementById("audienceInput");
-    const toneGroup = document.getElementById("toneGroup");
-    const toneLabel = document.getElementById("toneLabel");
-    const topicLabel = document.getElementById("topicLabel");
-    const topicInput = document.getElementById("topicInput");
-    const extraLabel = document.getElementById("extraLabel");
-    const extraInput = document.getElementById("extraInput");
-    const generateBtn = document.getElementById("generateBtn");
-    const enhanceBtn = document.getElementById("enhanceBtn");
-    const copyBtn = document.getElementById("copyBtn");
-    const outputArea = document.getElementById("outputArea");
-    const statusText = document.getElementById("statusText");
-
-    function updateFormByCategory() {
-      const cat = categorySelect.value;
-      const isAffiliate = cat === "Affiliate Marketing";
-      const isAnimation = cat === "Video Animasi";
-
-      // Panel animasi hanya tampil saat kategori Video Animasi
-      animationOptions.classList.toggle("hidden", !isAnimation);
-
-      // Target AI disembunyikan pada Affiliate (otomatis teks) dan Video Animasi (otomatis video)
-      targetAiGroup.classList.toggle("hidden", isAffiliate || isAnimation);
-
-      // Target Audiens disembunyikan pada Video Animasi agar form fokus ke adegan & narasi
-      audienceGroup.classList.toggle("hidden", isAnimation);
-      toneGroup.classList.remove("hidden");
-
-      // Sesuaikan grid kolom agar tetap rapi bila salah satu disembunyikan
-      if (isAnimation) {
-        audienceToneGrid.className = "grid grid-cols-1 gap-3";
-        toneLabel.textContent = "Tone Narasi / Suara";
-        topicLabel.textContent = "Ide Cerita / Adegan Animasi Utama";
-        topicInput.placeholder = "Contoh: Perjalanan malam di jalan desa berkabut / Edukasi menabung rutin";
-        extraLabel.textContent = "Detail Adegan / Konsistensi Karakter / Draf Prompt Kasar (Opsional)";
-        extraInput.placeholder = "Contoh: Narator suara wanita, karakter konsisten memakai jaket gelap, atau tempel prompt kasar...";
-      } else if (isAffiliate) {
-        audienceToneGrid.className = "grid grid-cols-1 sm:grid-cols-2 gap-3";
-        toneLabel.textContent = "Gaya Bahasa / Tone";
-        topicLabel.textContent = "Nama Produk / Niche Affiliate";
-        topicInput.placeholder = "Contoh: Popok bayi / Sepatu lari pemula / Lampu tidur";
-        extraLabel.textContent = "Catatan Review / Durasi / Draf Prompt Kasar (Opsional)";
-        extraInput.placeholder = "Contoh: Gaya review tanpa tampil wajah (POV), durasi min 30 detik, bukan bahasa iklan...";
-      } else {
-        audienceToneGrid.className = "grid grid-cols-1 sm:grid-cols-2 gap-3";
-        toneLabel.textContent = "Gaya Bahasa / Tone";
-        topicLabel.textContent = "Topik / Produk / Ide Utama";
-        topicInput.placeholder = "Contoh: Sepatu lari untuk pemula / Lampu tidur estetik / Kisah misteri desa";
-        extraLabel.textContent = "Detail Tambahan / Batasan / Draf Prompt Kasar (Opsional)";
-        extraInput.placeholder = "Contoh: Sertakan 3 variasi hook awal, hindari kata klise, atau tempel draf prompt kasar...";
-      }
-    }
-
-    categorySelect.addEventListener("change", updateFormByCategory);
-    updateFormByCategory();
-
-    copyBtn.addEventListener("click", async () => {
-      if (!outputArea.value.trim()) return;
-      await navigator.clipboard.writeText(outputArea.value);
-      const original = copyBtn.textContent;
-      copyBtn.textContent = "Tersalin!";
-      setTimeout(() => {
-        copyBtn.textContent = original;
-      }, 1500);
-    });
-
-    async function runPromptGeneration(enhanceMode = false) {
-      const category = categorySelect.value;
-      let targetAi = targetAiSelect.value;
-      if (category === "Affiliate Marketing") {
-        targetAi = "ChatGPT / Gemini / Claude (Teks & Strategi)";
-      } else if (category === "Video Animasi") {
-        targetAi = "AI Video Generator (Google Flow / Kling / Runway)";
-      }
-
-      const topic = topicInput.value.trim();
-      const audience = category === "Video Animasi" ? "Umum" : (audienceInput.value.trim() || "Umum");
-      const tone = document.getElementById("toneSelect").value;
-      const extra = extraInput.value.trim() || "Tidak ada catatan tambahan";
-      const animationStyle = document.getElementById("animationStyleSelect").value;
-      const cameraMove = document.getElementById("cameraMoveSelect").value;
-      const lightingMood = document.getElementById("lightingMoodSelect").value;
-      const aspectRatio = document.getElementById("aspectRatioSelect").value;
-      const sceneCount = document.getElementById("sceneCountSelect").value;
-
-      if (!topic) {
-        alert("Silakan isi kolom utama terlebih dahulu.");
-        topicInput.focus();
-        return;
-      }
-
-      generateBtn.disabled = true;
-      enhanceBtn.disabled = true;
-      generateBtn.textContent = enhanceMode ? "⏳ Menyempurnakan..." : "⏳ Sedang meracik prompt...";
-      statusText.textContent = "Menghubungi server...";
-
-      try {
-        const response = await fetch("/api/generate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            category,
-            targetAi,
-            topic,
-            audience,
-            tone,
-            extra,
-            animationStyle,
-            cameraMove,
-            lightingMood,
-            aspectRatio,
-            sceneCount,
-            enhanceMode
-          })
-        });
-
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error || "Gagal memproses permintaan.");
-        }
-
-        outputArea.value = (data.result || "Tidak ada hasil yang diterima.").trim();
-        statusText.textContent = enhanceMode ? "Prompt kasar berhasil disempurnakan!" : "Prompt berhasil dibuat!";
-      } catch (err) {
-        outputArea.value = `Terjadi kesalahan:\n${err.message}`;
-        statusText.textContent = "Gagal membuat prompt";
-      } finally {
-        generateBtn.disabled = false;
-        enhanceBtn.disabled = false;
-        generateBtn.textContent = "✨ Generate Prompt Super Detail";
-      }
-    }
-
-    generateBtn.addEventListener("click", () => runPromptGeneration(false));
-    enhanceBtn.addEventListener("click", () => runPromptGeneration(true));
-  </script>
-</body>
-</html>
+    const autoTargetBadge = document.getElementById("autoTargetBadge");
+    const footerTargetText = document.
