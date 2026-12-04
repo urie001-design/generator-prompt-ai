@@ -133,4 +133,189 @@
             id="topicInput"
             type="text"
             placeholder="Contoh: Sepatu lari untuk pemula / Lampu tidur estetik / Kisah misteri desa"
-            class="w-full bg-slate-950 border border-slate-700 rounded-
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="audienceInput" class="block text-sm text-slate-300 mb-1">Target Audiens</label>
+            <input
+              id="audienceInput"
+              type="text"
+              placeholder="Contoh: Pemula, pekerja kantoran, ibu muda"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+          <div>
+            <label for="toneSelect" class="block text-sm text-slate-300 mb-1">Gaya Bahasa / Tone</label>
+            <select
+              id="toneSelect"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
+            >
+              <option value="Natural, jujur, dan persuasif">Natural, jujur, &amp; persuasif</option>
+              <option value="Santai, akrab, dan relatable">Santai, akrab, &amp; relatable</option>
+              <option value="Profesional dan terstruktur">Profesional &amp; terstruktur</option>
+              <option value="Emosional, dramatis, dan mencekam">Emosional, dramatis, &amp; mencekam</option>
+              <option value="Cepat, tajam, dan to-the-point">Cepat, tajam, &amp; to-the-point</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="extraInput" class="block text-sm text-slate-300 mb-1">Detail Tambahan / Batasan / Draf Prompt Kasar (Opsional)</label>
+          <textarea
+            id="extraInput"
+            rows="3"
+            placeholder="Contoh: Gaya review tanpa tampil wajah (POV), durasi video 45 detik, atau tempel draf prompt kasar untuk disempurnakan..."
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+          ></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            id="generateBtn"
+            type="button"
+            class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold py-3 rounded-xl transition shadow-lg shadow-indigo-950/50 cursor-pointer"
+          >
+            ✨ Generate Prompt Super Detail
+          </button>
+
+          <button
+            id="enhanceBtn"
+            type="button"
+            class="w-full bg-slate-800 hover:bg-slate-700 text-indigo-200 border border-indigo-500/40 font-semibold py-3 rounded-xl transition cursor-pointer"
+          >
+            🛠️ Sempurnakan Prompt Kasar
+          </button>
+        </div>
+      </section>
+
+      <!-- Result Panel -->
+      <section class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-lg font-semibold text-white">2. Hasil Prompt Siap Pakai</h2>
+            <button
+              id="copyBtn"
+              type="button"
+              class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer"
+            >
+              Salin Prompt
+            </button>
+          </div>
+
+          <textarea
+            id="outputArea"
+            rows="16"
+            readonly
+            placeholder="Hasil prompt tingkat lanjut akan muncul di sini setelah Anda klik tombol Generate..."
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-sm text-emerald-300 leading-relaxed focus:outline-none"
+          ></textarea>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+          <span id="statusText">Siap digunakan</span>
+          <span>Powered by Gemini API</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-10 pt-6 border-t border-slate-800 text-center text-xs text-slate-400">
+      Designed by : <span class="text-indigo-400 font-semibold">Urie</span>
+    </footer>
+  </div>
+
+  <script>
+    const categorySelect = document.getElementById("categorySelect");
+    const animationOptions = document.getElementById("animationOptions");
+    const generateBtn = document.getElementById("generateBtn");
+    const enhanceBtn = document.getElementById("enhanceBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const outputArea = document.getElementById("outputArea");
+    const statusText = document.getElementById("statusText");
+
+    function toggleAnimationOptions() {
+      animationOptions.classList.toggle("hidden", categorySelect.value !== "Video Animasi");
+    }
+
+    categorySelect.addEventListener("change", toggleAnimationOptions);
+    toggleAnimationOptions();
+
+    copyBtn.addEventListener("click", async () => {
+      if (!outputArea.value.trim()) return;
+      await navigator.clipboard.writeText(outputArea.value);
+      const original = copyBtn.textContent;
+      copyBtn.textContent = "Tersalin!";
+      setTimeout(() => {
+        copyBtn.textContent = original;
+      }, 1500);
+    });
+
+    async function runPromptGeneration(enhanceMode = false) {
+      const category = categorySelect.value;
+      const targetAi = document.getElementById("targetAiSelect").value;
+      const topic = document.getElementById("topicInput").value.trim();
+      const audience = document.getElementById("audienceInput").value.trim() || "Umum";
+      const tone = document.getElementById("toneSelect").value;
+      const extra = document.getElementById("extraInput").value.trim() || "Tidak ada catatan tambahan";
+      const animationStyle = document.getElementById("animationStyleSelect").value;
+      const cameraMove = document.getElementById("cameraMoveSelect").value;
+      const lightingMood = document.getElementById("lightingMoodSelect").value;
+      const aspectRatio = document.getElementById("aspectRatioSelect").value;
+      const sceneCount = document.getElementById("sceneCountSelect").value;
+
+      if (!topic) {
+        alert("Silakan isi kolom Topik / Produk / Ide Utama terlebih dahulu.");
+        document.getElementById("topicInput").focus();
+        return;
+      }
+
+      generateBtn.disabled = true;
+      enhanceBtn.disabled = true;
+      generateBtn.textContent = enhanceMode ? "⏳ Menyempurnakan..." : "⏳ Sedang meracik prompt...";
+      statusText.textContent = "Menghubungi server...";
+
+      try {
+        const response = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            category,
+            targetAi,
+            topic,
+            audience,
+            tone,
+            extra,
+            animationStyle,
+            cameraMove,
+            lightingMood,
+            aspectRatio,
+            sceneCount,
+            enhanceMode
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || "Gagal memproses permintaan.");
+        }
+
+        outputArea.value = (data.result || "Tidak ada hasil yang diterima.").trim();
+        statusText.textContent = enhanceMode ? "Prompt kasar berhasil disempurnakan!" : "Prompt berhasil dibuat!";
+      } catch (err) {
+        outputArea.value = `Terjadi kesalahan:\n${err.message}`;
+        statusText.textContent = "Gagal membuat prompt";
+      } finally {
+        generateBtn.disabled = false;
+        enhanceBtn.disabled = false;
+        generateBtn.textContent = "✨ Generate Prompt Super Detail";
+      }
+    }
+
+    generateBtn.addEventListener("click", () => runPromptGeneration(false));
+    enhanceBtn.addEventListener("click", () => runPromptGeneration(true));
+  </script>
+</body>
+</html>
