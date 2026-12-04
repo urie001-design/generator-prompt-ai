@@ -19,7 +19,9 @@ export default async function handler(req, res) {
       animationStyle,
       cameraMove,
       lightingMood,
-      aspectRatio
+      aspectRatio,
+      sceneCount,
+      enhanceMode
     } = req.body || {};
 
     if (!topic || !String(topic).trim()) {
@@ -27,16 +29,24 @@ export default async function handler(req, res) {
     }
 
     const isAnimationMode = category === "Video Animasi";
-    const isVisualTarget =
-      String(targetAi || "").toLowerCase().includes("image") ||
-      String(targetAi || "").toLowerCase().includes("video");
+    const parsedScenes = Number(sceneCount) || 1;
+    const isEnhancePrompt = Boolean(enhanceMode);
 
     const animationAddendum = isAnimationMode
       ? `
 Tambahan khusus kategori Video Animasi:
 - Sertakan **Prompt Visual Animasi (Bahasa Inggris)** yang terstruktur dan kaya detail: subjek & aksi/gerakan, gaya animasi "${animationStyle || "3D cinematic animation"}", gerakan kamera "${cameraMove || "slow cinematic push-in"}", pencahayaan & suasana "${lightingMood || "dramatic lighting"}", latar belakang, dan rasio aspek "${aspectRatio || "16:9"}".
+- Jika jumlah adegan lebih dari 1 (${parsedScenes} adegan), pecah menjadi ${parsedScenes} adegan berurutan (Adegan 1 s/d Adegan ${parsedScenes}) dengan alur yang menyatu dan konsistensi karakter/lingkungan yang jelas.
 - Sertakan **Catatan Konsistensi Adegan** agar karakter/visual tetap selaras antar-shot.
 - Sertakan **Draf Narasi / Voice Over (Bahasa Indonesia)** singkat yang sesuai gaya bahasa "${tone || "Natural, jujur, dan persuasif"}".
+`
+      : "";
+
+    const enhanceAddendum = isEnhancePrompt
+      ? `
+Mode Prompt Enhancer aktif:
+- Perlakukan input pengguna (termasuk isi Detail Tambahan / Batasan) sebagai draf prompt mentah/kasar yang perlu dirombak dan ditingkatkan kualitasnya secara signifikan.
+- Perjelas instruksi, hilangkan ambiguitas, perbaiki struktur prompt agar AI tujuan menghasilkan jawaban yang jauh lebih tajam, spesifik, dan siap pakai.
 `
       : "";
 
@@ -48,18 +58,19 @@ Aturan penyusunan Master Prompt:
 2. Jika Target AI adalah AI Image atau AI Video Generator${isAnimationMode ? " (atau kategori Video Animasi)" : ""}, tulis prompt visual dalam Bahasa Inggris yang kaya detail (subjek, aksi/pose, komposisi kamera, pencahayaan, suasana/mood, gaya visual, kualitas), disertai panduan singkat penggunaan.
 3. Jika Target AI adalah LLM teks (ChatGPT/Gemini/Claude), tulis prompt dalam Bahasa Indonesia yang tajam, spesifik, dan memaksa AI memberikan hasil berkualitas tinggi (bukan jawaban dangkal).
 4. Langsung keluarkan isi Master Prompt-nya saja tanpa basa-basi pembuka atau penutup dari Anda.
-${animationAddendum}
+${enhanceAddendum}${animationAddendum}
 Data Input Pengguna:
 - Kategori: ${category || "Umum"}
 - Target AI: ${targetAi || "ChatGPT / Gemini / Claude (Teks & Strategi)"}
 - Topik / Produk / Ide: ${String(topic).trim()}
 - Target Audiens: ${audience || "Umum"}
 - Gaya Bahasa / Tone: ${tone || "Natural, jujur, dan persuasif"}
-- Detail Tambahan: ${extra || "Tidak ada catatan tambahan"}
+- Detail Tambahan / Draf Prompt: ${extra || "Tidak ada catatan tambahan"}
 ${isAnimationMode ? `- Gaya Animasi: ${animationStyle || "3D cinematic animation"}
 - Gerakan Kamera: ${cameraMove || "slow cinematic push-in"}
 - Pencahayaan & Mood: ${lightingMood || "dramatic lighting"}
-- Rasio Aspek: ${aspectRatio || "16:9"}` : ""}
+- Rasio Aspek: ${aspectRatio || "16:9"}
+- Jumlah Adegan: ${parsedScenes} adegan` : ""}
 `;
 
     const response = await fetch(
