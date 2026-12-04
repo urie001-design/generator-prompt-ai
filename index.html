@@ -9,41 +9,14 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
   <div class="max-w-5xl mx-auto px-4 py-8">
     <!-- Header -->
-    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-800">
-      <div>
-        <span class="inline-block text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-          100% Gratis • Multi-Niche AI Prompt Engine
-        </span>
-        <h1 class="text-2xl md:text-3xl font-bold mt-2 text-white">AI Prompt Generator Studio</h1>
-        <p class="text-slate-400 text-sm mt-1">
-          Ubah ide singkat jadi prompt terstruktur untuk Affiliate Marketing, Digital Marketing, Content Creator &amp; Design.
-        </p>
-      </div>
-
-      <!-- API Key Input -->
-      <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl w-full md:w-80">
-        <label for="apiKeyInput" class="block text-xs font-medium text-slate-300 mb-1">
-          Gemini API Key (Tersimpan di Browser)
-        </label>
-        <div class="flex gap-2">
-          <input
-            id="apiKeyInput"
-            type="password"
-            placeholder="AIzaSy..."
-            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500"
-          />
-          <button
-            id="saveKeyBtn"
-            type="button"
-            class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"
-          >
-            Simpan
-          </button>
-        </div>
-        <p id="keyStatus" class="text-[11px] text-slate-400 mt-1">
-          Dapatkan gratis di aistudio.google.com
-        </p>
-      </div>
+    <header class="pb-6 border-b border-slate-800">
+      <span class="inline-block text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+        100% Gratis • Multi-Niche AI Prompt Engine
+      </span>
+      <h1 class="text-2xl md:text-3xl font-bold mt-2 text-white">AI Prompt Generator Studio</h1>
+      <p class="text-slate-400 text-sm mt-1">
+        Ubah ide singkat jadi prompt terstruktur untuk Affiliate Marketing, Digital Marketing, Content Creator &amp; Design.
+      </p>
     </header>
 
     <!-- Main Content -->
@@ -163,32 +136,10 @@
   </div>
 
   <script>
-    const apiKeyInput = document.getElementById("apiKeyInput");
-    const saveKeyBtn = document.getElementById("saveKeyBtn");
-    const keyStatus = document.getElementById("keyStatus");
     const generateBtn = document.getElementById("generateBtn");
     const copyBtn = document.getElementById("copyBtn");
     const outputArea = document.getElementById("outputArea");
     const statusText = document.getElementById("statusText");
-
-    const SAVED_KEY = localStorage.getItem("gemini_prompt_studio_key");
-    if (SAVED_KEY) {
-      apiKeyInput.value = SAVED_KEY;
-      keyStatus.textContent = "API Key tersimpan di browser ini.";
-      keyStatus.className = "text-[11px] text-emerald-400 mt-1";
-    }
-
-    saveKeyBtn.addEventListener("click", () => {
-      const val = apiKeyInput.value.trim();
-      if (!val) {
-        keyStatus.textContent = "Masukkan API Key terlebih dahulu.";
-        keyStatus.className = "text-[11px] text-rose-400 mt-1";
-        return;
-      }
-      localStorage.setItem("gemini_prompt_studio_key", val);
-      keyStatus.textContent = "API Key berhasil disimpan!";
-      keyStatus.className = "text-[11px] text-emerald-400 mt-1";
-    });
 
     copyBtn.addEventListener("click", async () => {
       if (!outputArea.value.trim()) return;
@@ -201,19 +152,12 @@
     });
 
     generateBtn.addEventListener("click", async () => {
-      const apiKey = apiKeyInput.value.trim() || localStorage.getItem("gemini_prompt_studio_key") || "";
       const category = document.getElementById("categorySelect").value;
       const targetAi = document.getElementById("targetAiSelect").value;
       const topic = document.getElementById("topicInput").value.trim();
       const audience = document.getElementById("audienceInput").value.trim() || "Umum";
       const tone = document.getElementById("toneSelect").value;
       const extra = document.getElementById("extraInput").value.trim() || "Tidak ada catatan tambahan";
-
-      if (!apiKey) {
-        alert("Silakan masukkan Gemini API Key terlebih dahulu (gratis di aistudio.google.com).");
-        apiKeyInput.focus();
-        return;
-      }
 
       if (!topic) {
         alert("Silakan isi kolom Topik / Produk / Ide Utama terlebih dahulu.");
@@ -223,51 +167,31 @@
 
       generateBtn.disabled = true;
       generateBtn.textContent = "⏳ Sedang meracik prompt...";
-      statusText.textContent = "Menghubungi Gemini API...";
-
-      const metaInstruction = `
-Anda adalah seorang Senior Prompt Engineer kelas dunia. Tugas Anda adalah mengubah input singkat pengguna menjadi SATU "Master Prompt" yang sangat jelas, terstruktur, detail, dan siap langsung ditempel ke AI tujuan agar hasilnya memuaskan.
-
-Aturan penyusunan Master Prompt:
-1. Gunakan struktur yang rapi (misalnya: Peran/Role, Tujuan Utama, Konteks & Target Audiens, Instruksi Langkah demi Langkah, Aturan/Larangan agar tidak klise, dan Format Output).
-2. Jika Target AI adalah AI Image atau AI Video Generator, tulis inti prompt visual dalam Bahasa Inggris yang kaya detail (subjek, aksi/pose, komposisi kamera, pencahayaan, suasana/mood, gaya visual, kualitas), disertai panduan singkat penggunaan.
-3. Jika Target AI adalah LLM teks (ChatGPT/Gemini/Claude), tulis prompt dalam Bahasa Indonesia yang tajam, spesifik, dan memaksa AI memberikan hasil berkualitas tinggi (bukan jawaban dangkal).
-4. Langsung keluarkan isi Master Prompt-nya saja tanpa basa-basi pembuka atau penutup dari Anda.
-
-Data Input Pengguna:
-- Kategori: ${category}
-- Target AI: ${targetAi}
-- Topik / Produk / Ide: ${topic}
-- Target Audiens: ${audience}
-- Gaya Bahasa / Tone: ${tone}
-- Detail Tambahan: ${extra}
-`;
+      statusText.textContent = "Menghubungi server...";
 
       try {
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: metaInstruction }] }]
-            })
-          }
-        );
+        const response = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            category,
+            targetAi,
+            topic,
+            audience,
+            tone,
+            extra
+          })
+        });
 
         const data = await response.json();
         if (!response.ok) {
-          throw new Error(data.error?.message || "Gagal memanggil Gemini API");
+          throw new Error(data.error || "Gagal memproses permintaan.");
         }
 
-        const resultText =
-          data.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") ||
-          "Tidak ada hasil yang diterima.";
-
-        outputArea.value = resultText.trim();
+        outputArea.value = (data.result || "Tidak ada hasil yang diterima.").trim();
         statusText.textContent = "Prompt berhasil dibuat!";
       } catch (err) {
-        outputArea.value = `Terjadi kesalahan:\n${err.message}\n\nPastikan Gemini API Key Anda benar dan kuota gratis masih aktif.`;
+        outputArea.value = `Terjadi kesalahan:\n${err.message}`;
         statusText.textContent = "Gagal membuat prompt";
       } finally {
         generateBtn.disabled = false;
