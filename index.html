@@ -39,7 +39,7 @@
           </select>
         </div>
 
-        <div>
+        <div id="targetAiGroup">
           <label for="targetAiSelect" class="block text-sm text-slate-300 mb-1">Target AI Tujuan</label>
           <select
             id="targetAiSelect"
@@ -51,10 +51,10 @@
           </select>
         </div>
 
-        <!-- Tambahan Panel Khusus Video Animasi -->
+        <!-- Panel Khusus Video Animasi -->
         <div id="animationOptions" class="hidden bg-slate-950/80 border border-indigo-500/30 rounded-xl p-3.5 space-y-3">
           <div class="text-xs font-semibold text-indigo-300 uppercase tracking-wider">
-            Tambahan Pengaturan Video Animasi
+            Pengaturan Khusus Video Animasi
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -128,7 +128,7 @@
         </div>
 
         <div>
-          <label for="topicInput" class="block text-sm text-slate-300 mb-1">Topik / Produk / Ide Utama</label>
+          <label id="topicLabel" for="topicInput" class="block text-sm text-slate-300 mb-1">Topik / Produk / Ide Utama</label>
           <input
             id="topicInput"
             type="text"
@@ -137,8 +137,8 @@
           />
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
+        <div id="audienceToneGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div id="audienceGroup">
             <label for="audienceInput" class="block text-sm text-slate-300 mb-1">Target Audiens</label>
             <input
               id="audienceInput"
@@ -147,8 +147,8 @@
               class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
             />
           </div>
-          <div>
-            <label for="toneSelect" class="block text-sm text-slate-300 mb-1">Gaya Bahasa / Tone</label>
+          <div id="toneGroup">
+            <label id="toneLabel" for="toneSelect" class="block text-sm text-slate-300 mb-1">Gaya Bahasa / Tone</label>
             <select
               id="toneSelect"
               class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
@@ -163,7 +163,7 @@
         </div>
 
         <div>
-          <label for="extraInput" class="block text-sm text-slate-300 mb-1">Detail Tambahan / Batasan / Draf Prompt Kasar (Opsional)</label>
+          <label id="extraLabel" for="extraInput" class="block text-sm text-slate-300 mb-1">Detail Tambahan / Batasan / Draf Prompt Kasar (Opsional)</label>
           <textarea
             id="extraInput"
             rows="3"
@@ -229,19 +229,66 @@
 
   <script>
     const categorySelect = document.getElementById("categorySelect");
+    const targetAiGroup = document.getElementById("targetAiGroup");
+    const targetAiSelect = document.getElementById("targetAiSelect");
     const animationOptions = document.getElementById("animationOptions");
+    const audienceToneGrid = document.getElementById("audienceToneGrid");
+    const audienceGroup = document.getElementById("audienceGroup");
+    const audienceInput = document.getElementById("audienceInput");
+    const toneGroup = document.getElementById("toneGroup");
+    const toneLabel = document.getElementById("toneLabel");
+    const topicLabel = document.getElementById("topicLabel");
+    const topicInput = document.getElementById("topicInput");
+    const extraLabel = document.getElementById("extraLabel");
+    const extraInput = document.getElementById("extraInput");
     const generateBtn = document.getElementById("generateBtn");
     const enhanceBtn = document.getElementById("enhanceBtn");
     const copyBtn = document.getElementById("copyBtn");
     const outputArea = document.getElementById("outputArea");
     const statusText = document.getElementById("statusText");
 
-    function toggleAnimationOptions() {
-      animationOptions.classList.toggle("hidden", categorySelect.value !== "Video Animasi");
+    function updateFormByCategory() {
+      const cat = categorySelect.value;
+      const isAffiliate = cat === "Affiliate Marketing";
+      const isAnimation = cat === "Video Animasi";
+
+      // Panel animasi hanya tampil saat kategori Video Animasi
+      animationOptions.classList.toggle("hidden", !isAnimation);
+
+      // Target AI disembunyikan pada Affiliate (otomatis teks) dan Video Animasi (otomatis video)
+      targetAiGroup.classList.toggle("hidden", isAffiliate || isAnimation);
+
+      // Target Audiens disembunyikan pada Video Animasi agar form fokus ke adegan & narasi
+      audienceGroup.classList.toggle("hidden", isAnimation);
+      toneGroup.classList.remove("hidden");
+
+      // Sesuaikan grid kolom agar tetap rapi bila salah satu disembunyikan
+      if (isAnimation) {
+        audienceToneGrid.className = "grid grid-cols-1 gap-3";
+        toneLabel.textContent = "Tone Narasi / Suara";
+        topicLabel.textContent = "Ide Cerita / Adegan Animasi Utama";
+        topicInput.placeholder = "Contoh: Perjalanan malam di jalan desa berkabut / Edukasi menabung rutin";
+        extraLabel.textContent = "Detail Adegan / Konsistensi Karakter / Draf Prompt Kasar (Opsional)";
+        extraInput.placeholder = "Contoh: Narator suara wanita, karakter konsisten memakai jaket gelap, atau tempel prompt kasar...";
+      } else if (isAffiliate) {
+        audienceToneGrid.className = "grid grid-cols-1 sm:grid-cols-2 gap-3";
+        toneLabel.textContent = "Gaya Bahasa / Tone";
+        topicLabel.textContent = "Nama Produk / Niche Affiliate";
+        topicInput.placeholder = "Contoh: Popok bayi / Sepatu lari pemula / Lampu tidur";
+        extraLabel.textContent = "Catatan Review / Durasi / Draf Prompt Kasar (Opsional)";
+        extraInput.placeholder = "Contoh: Gaya review tanpa tampil wajah (POV), durasi min 30 detik, bukan bahasa iklan...";
+      } else {
+        audienceToneGrid.className = "grid grid-cols-1 sm:grid-cols-2 gap-3";
+        toneLabel.textContent = "Gaya Bahasa / Tone";
+        topicLabel.textContent = "Topik / Produk / Ide Utama";
+        topicInput.placeholder = "Contoh: Sepatu lari untuk pemula / Lampu tidur estetik / Kisah misteri desa";
+        extraLabel.textContent = "Detail Tambahan / Batasan / Draf Prompt Kasar (Opsional)";
+        extraInput.placeholder = "Contoh: Sertakan 3 variasi hook awal, hindari kata klise, atau tempel draf prompt kasar...";
+      }
     }
 
-    categorySelect.addEventListener("change", toggleAnimationOptions);
-    toggleAnimationOptions();
+    categorySelect.addEventListener("change", updateFormByCategory);
+    updateFormByCategory();
 
     copyBtn.addEventListener("click", async () => {
       if (!outputArea.value.trim()) return;
@@ -255,11 +302,17 @@
 
     async function runPromptGeneration(enhanceMode = false) {
       const category = categorySelect.value;
-      const targetAi = document.getElementById("targetAiSelect").value;
-      const topic = document.getElementById("topicInput").value.trim();
-      const audience = document.getElementById("audienceInput").value.trim() || "Umum";
+      let targetAi = targetAiSelect.value;
+      if (category === "Affiliate Marketing") {
+        targetAi = "ChatGPT / Gemini / Claude (Teks & Strategi)";
+      } else if (category === "Video Animasi") {
+        targetAi = "AI Video Generator (Google Flow / Kling / Runway)";
+      }
+
+      const topic = topicInput.value.trim();
+      const audience = category === "Video Animasi" ? "Umum" : (audienceInput.value.trim() || "Umum");
       const tone = document.getElementById("toneSelect").value;
-      const extra = document.getElementById("extraInput").value.trim() || "Tidak ada catatan tambahan";
+      const extra = extraInput.value.trim() || "Tidak ada catatan tambahan";
       const animationStyle = document.getElementById("animationStyleSelect").value;
       const cameraMove = document.getElementById("cameraMoveSelect").value;
       const lightingMood = document.getElementById("lightingMoodSelect").value;
@@ -267,8 +320,8 @@
       const sceneCount = document.getElementById("sceneCountSelect").value;
 
       if (!topic) {
-        alert("Silakan isi kolom Topik / Produk / Ide Utama terlebih dahulu.");
-        document.getElementById("topicInput").focus();
+        alert("Silakan isi kolom utama terlebih dahulu.");
+        topicInput.focus();
         return;
       }
 
